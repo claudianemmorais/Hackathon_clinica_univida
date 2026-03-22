@@ -1,0 +1,25 @@
+<h1>Bem-vindo, Dr(a). {{ medico.nome }}</h1>
+<h3>Sua Agenda de Consultas:</h3>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Data e Hora</th>
+            <th>Paciente</th>
+            <th>Observações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for consulta in consultas %}
+        <tr>
+            <td>{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+            <td>{{ consulta.paciente_nome }}</td>
+            <td>{{ consulta.observacoes }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Nenhuma consulta agendada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

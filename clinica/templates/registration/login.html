@@ -1,0 +1,8 @@
+<h2>Login - Clínica UniVida</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Entrar</button>
+</form>
+
+<p>Dica: Use o CPF e a senha que você cadastrou para o médico.</p>

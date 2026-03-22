@@ -15,8 +15,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('clinica/', include('clinica.urls')),
+    # Adicione esta linha para habilitar login/logout
+    path('accounts/', include('django.contrib.auth.urls')), 
+    # Opcional: Redirecionar a raiz (/) para a agenda
+    path('', RedirectView.as_view(url='/clinica/agenda/')),
 ]
