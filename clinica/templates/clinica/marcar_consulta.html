@@ -96,12 +96,10 @@
 
     <div style="text-align: center; margin-top: 20px;">
         {% if editando %}
-            {# Lógica para quando está EDITANDO uma consulta existente #}
             <a href="{% url 'gerenciar_consultas' %}" style="color: #666; text-decoration: none; font-weight: bold;">
                 Cancelar
             </a>
         {% else %}
-            {# Lógica para quando está MARCANDO uma nova consulta #}
             {% if is_atendente or user.is_superuser %}
                 <a href="{% url 'painel_atendente' %}" style="color: #666; text-decoration: none; font-weight: bold;">
                     Cancelar
@@ -138,7 +136,6 @@
                 medicoSelect.add(opt);
             }
         });
-        // Limpa horários se mudar o médico
         document.getElementById('container_horarios').innerHTML = '<p style="color: #999; font-size: 0.9em; grid-column: 1/-1;">Selecione uma data para ver os horários.</p>';
     }
 
@@ -154,7 +151,6 @@
             return;
         }
 
-        // Feedback visual de carregando
         container.innerHTML = '<p style="grid-column: 1/-1;">Buscando horários...</p>';
         msgErro.style.display = 'none';
         inputHoraOculto.value = ""; 
@@ -163,7 +159,7 @@
             const response = await fetch(`{% url 'api_horarios_livres' %}?medico=${medicoId}&data=${dataVal}`);
             const data = await response.json();
 
-            container.innerHTML = ''; // Limpa o "Buscando..."
+            container.innerHTML = '';
 
             if (!response.ok) {
                 msgErro.innerText = data.erro || "Médico indisponível nesta data.";
@@ -178,18 +174,14 @@
                 return;
             }
 
-            // CRIANDO OS BOTÕES NA TELA
             data.horarios.forEach(hora => {
                 const btn = document.createElement('div');
                 btn.className = 'botao-horario';
                 btn.innerText = hora;
                 
                 btn.onclick = function() {
-                    // Remove destaque de todos
                     document.querySelectorAll('.botao-horario').forEach(b => b.classList.remove('selecionado'));
-                    // Destaca o clicado
                     btn.classList.add('selecionado');
-                    // Salva o valor no input para o Django receber
                     inputHoraOculto.value = hora;
                 };
                 
@@ -213,7 +205,6 @@
         }
     };
 
-    // Combina Data + Hora antes de enviar
     document.querySelector('form').onsubmit = function(e) {
         const data = document.getElementById('id_data').value;
         const hora = document.getElementById('select_horario').value;
@@ -227,54 +218,3 @@
         document.getElementById('id_data_hora_full').value = data + ' ' + hora;
     };
 </script>
-
-    <!-- async function carregarHorarios() {
-            const medicoId = document.getElementById('select_medico').value;
-            const dataVal = document.getElementById('id_data').value;
-            const horarioSelect = document.getElementById('select_horario');
-            const msgErro = document.getElementById('msg_disponibilidade');
-
-            if (!medicoId || !dataVal) return;
-
-            horarioSelect.innerHTML = '<option>Carregando...</option>';
-            msgErro.style.display = 'none';
-
-            try {
-                const response = await fetch(`/api/horarios-livres/?medico=${medicoId}&data=${dataVal}`);
-                const data = await response.json();
-
-                if (!response.ok) {
-                    horarioSelect.innerHTML = '<option value="">Indisponível</option>';
-                    msgErro.innerText = data.erro || "Sem horários";
-                    msgErro.style.display = 'block';
-                    return;
-                }
-
-                horarioSelect.innerHTML = '<option value="">Escolha um horário...</option>';
-                data.horarios.forEach(hora => {
-                    let opt = document.createElement('option');
-                    opt.value = hora;
-                    opt.text = hora;
-                    horarioSelect.add(opt);
-                });
-
-                if(data.horarios.length === 0) {
-                    msgErro.innerText = "Agenda lotada para este dia!";
-                    msgErro.style.display = 'block';
-                }
-
-            } catch (error) {
-                console.error("Erro ao buscar horários:", error);
-            }
-    }
-
-    // Antes de enviar o form, combina data e hora no campo oculto
-    document.querySelector('form').onsubmit = function() {
-        const data = document.getElementById('id_data').value;
-        const hora = document.getElementById('select_horario').value;
-        if (data && hora) {
-            document.getElementById('id_data_hora_full').value = data + ' ' + hora;
-        }
-    };
-
-</script> -->

@@ -88,11 +88,9 @@
 <script>
     function adicionarDia() {
         const container = document.getElementById('agenda-container');
-        // Pega o primeiro item como modelo
         const itens = container.querySelectorAll('.agenda-item');
         const novoItem = itens[0].cloneNode(true);
         
-        // Limpa os valores dos campos clonados
         novoItem.querySelectorAll('select, input').forEach(field => {
             field.value = "";
         });

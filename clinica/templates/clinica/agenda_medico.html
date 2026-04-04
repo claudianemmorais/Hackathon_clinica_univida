@@ -11,7 +11,6 @@
             padding: 20px;
         }
 
-        /* Barra Superior */
         .header-agenda {
             display: flex;
             justify-content: space-between;
@@ -26,7 +25,6 @@
 
         .header-agenda h1 { margin: 0; font-size: 22px; }
 
-        /* Botão Sair (Canto Superior Direito) */
         .btn-sair {
         background-color: #ADD8E6;
         color: #004080;          
@@ -46,7 +44,6 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        /* Tabela Estilizada */
         .container-tabela {
             background: white;
             padding: 25px;
@@ -89,15 +86,14 @@
         border-radius: 8px;
         overflow: hidden;
         background: #ffffff;
-        border-left: 10px solid #004080; /* Cor padrão: Azul */
+        border-left: 10px solid #004080; 
         }
 
         .consulta-realizada {
             background: #f8fff8 !important;
-            border-left-color: #28a745 !important; /* Cor quando realizada: Verde */
+            border-left-color: #28a745 !important; 
         }
 
-        /* Estilo para o cabeçalho clicável do Paciente */
         .accordion-header {
             background-color: #f4f7f6;
             color: #004080;
@@ -112,38 +108,33 @@
         }
 
         .accordion-header:hover {
-            background-color: #e0f2f1; /* Cor de destaque ao passar o mouse */
+            background-color: #e0f2f1; 
         }
 
-        /* Ícone de seta (indicador de abrir/fechar) */
         .icon-seta {
             transition: transform 0.3s;
             font-size: 0.8em;
         }
 
-        /* Classe que será adicionada pelo JS quando o menu estiver aberto */
         .active .icon-seta {
-            transform: rotate(180deg); /* Gira a seta */
+            transform: rotate(180deg);
         }
 
-        /* Conteúdo do Prontuário (começa escondido) */
         .accordion-content {
-            max-height: 0; /* Altura zero para esconder */
-            overflow: hidden; /* Esconde o conteúdo que vazar */
-            transition: max-height 0.3s ease-out; /* Animação suave de abertura */
+            max-height: 0; 
+            overflow: hidden;
+            transition: max-height 0.3s ease-out; 
             background-color: white;
         }
 
-        /* Ajuste no card principal para tirar padding fixo */
         .card-consulta {
             border: 1px solid #ddd;
-            margin-bottom: 15px; /* Espaçamento entre os pacientes */
+            margin-bottom: 15px; 
             border-radius: 8px;
-            overflow: hidden; /* Garante que o conteúdo respeite o border-radius */
+            overflow: hidden; 
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
-        /* Classe base para todos os cards */
         .card-consulta {
             border: 1px solid #ddd;
             margin-bottom: 15px;
@@ -151,11 +142,9 @@
             overflow: hidden;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             background-color: white;
-            /* Borda padrão (Pendente) */
             border-left: 10px solid #004080; 
         }
 
-        /* Classe específica para quando a consulta estiver Realizada */
         .card-realizada {
             border-left-color: #28a745 !important;
             background-color: #f8fff8;
@@ -245,19 +234,14 @@
     </div>
     <script>
         function toggleAccordion(header) {
-            // Encontra o card pai (card-consulta)
             const card = header.parentElement;
-            // Encontra o conteúdo associado a este cabeçalho
             const content = header.nextElementSibling;
             
-            // Alterna a classe 'active' no cabeçalho para girar a seta
             header.classList.toggle("active");
             
-            // Se estiver aberto, fecha. Se estiver fechado, abre calculando a altura.
             if (content.style.maxHeight && content.style.maxHeight !== "0px") {
                 content.style.maxHeight = "0px";
             } else {
-                // scrollHeight pega a altura total do conteúdo real, mesmo escondido
                 content.style.maxHeight = content.scrollHeight + "px";
             }
             
