@@ -1,66 +1,64 @@
-<div style="background-color: #004080; color: white; padding: 20px; text-align: center; border-radius: 0 0 15px 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-    <h1 style="margin: 0; font-family: sans-serif;">Painel de Gestão - UniVida</h1>
-    <p style="margin: 5px 0 0 0; opacity: 0.9;">Bem-vindo(a),</p>
+<div style="background-color: #004080; color: white; padding: 30px 20px; text-align: center; border-radius: 0 0 20px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <h1 style="margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; letter-spacing: 1px;">Painel de Gestão - UniVida</h1>
+    <p style="margin: 8px 0 0 0; opacity: 0.8; font-family: Arial, sans-serif;">Bem-vindo(a) ao sistema administrativo</p>
 </div>
 
-<div style="display: flex; justify-content: space-around; padding: 40px; gap: 20px; flex-wrap: wrap; font-family: Arial, sans-serif;">
+<div style="display: flex; justify-content: center; gap: 25px; padding: 20px; flex-wrap: nowrap; max-width: 1200px; margin: 0 auto; font-family: 'Segoe UI', Arial, sans-serif;">
     
-    <div style="background-color: #ADD8E6; padding: 25px; border-radius: 12px; width: 30%; min-width: 280px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center;">
-        <h3 style="color: #004080; margin-top: 0; border-bottom: 2px solid #004080; padding-bottom: 10px;">📋 Cadastros</h3>
-        <a href="{% url 'cadastrar_medico' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 10px; transition: 0.3s;">
-                Novo Médico
-            </button>
-        </a>
-        <a href="{% url 'cadastrar_paciente' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-                Novo Paciente
-            </button>
-        </a>
+    <div style="background-color: #f8f9fa; border-top: 5px solid #004080; padding: 30px 20px; border-radius: 12px; flex: 1; min-width: 250px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; transition: transform 0.3s;">
+        <h3 style="color: #004080; margin-bottom: 20px; font-size: 1.4rem;">📋 Cadastros</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'cadastrar_medico' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Novo Médico
+                </button>
+            </a>
+            <a href="{% url 'cadastrar_paciente' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Novo Paciente
+                </button>
+            </a>
+        </div>
     </div>
 
-    <div style="background-color: #ADD8E6; padding: 25px; border-radius: 12px; width: 30%; min-width: 280px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center;">
-        <h3 style="color: #004080; margin-top: 0; border-bottom: 2px solid #004080; padding-bottom: 10px;">⚙️ Administração</h3>
-        <a href="{% url 'ver_disponibilidade' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 10px;">
-                Ver Agendamentos
-            </button>
-        </a>
-        <a href="{% url 'gerenciar_usuarios' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">
-                Editar Médicos/Pacientes
-            </button>
-        </a>
+    <div style="background-color: #f8f9fa; border-top: 5px solid #004080; padding: 30px 20px; border-radius: 12px; flex: 1; min-width: 250px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; transition: transform 0.3s;">
+        <h3 style="color: #004080; margin-bottom: 20px; font-size: 1.4rem;">⚙️ Administração</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'ver_disponibilidade' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Ver Agenda Médica
+                </button>
+            </a>
+            <a href="{% url 'gerenciar_usuarios' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Editar Usuários
+                </button>
+            </a>
+        </div>
     </div>
 
-    <div style="background-color: #ADD8E6; padding: 25px; border-radius: 12px; width: 30%; min-width: 280px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center;">
-        <h3 style="color: #004080; margin-top: 0; border-bottom: 2px solid #004080; padding-bottom: 10px;">📅 Agendamento</h3>
-        <a href="{% url 'marcar_consulta' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 10px; transition: 0.3s;">
-                Agendar Consulta
-            </button>
-        </a>
-        <a href="{% url 'gerenciar_consultas' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-                Ver/Cancelar Consultas
-            </button>
-        </a>
+    <div style="background-color: #f8f9fa; border-top: 5px solid #004080; padding: 30px 20px; border-radius: 12px; flex: 1; min-width: 250px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; transition: transform 0.3s;">
+        <h3 style="color: #004080; margin-bottom: 20px; font-size: 1.4rem;">📅 Agendamento</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'marcar_consulta' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Agendar Consulta
+                </button>
+            </a>
+            <a href="{% url 'gerenciar_consultas' %}" style="text-decoration: none;">
+                <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;">
+                    Gerenciar Consultas
+                </button>
+            </a>
+        </div>
     </div>
 
-    <div style="background-color: #ADD8E6; padding: 25px; border-radius: 12px; width: 30%; min-width: 280px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center;">
-        <h3 style="color: #004080; margin-top: 0; border-bottom: 2px solid #004080; padding-bottom: 10px;">🔍 Visualização</h3>
-        <a href="{% url 'ver_disponibilidade' %}" style="text-decoration: none;">
-            <button style="width: 100%; background-color: #004080; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.3s;">
-                Agenda dos Médicos
-            </button>
-        </a>
-    </div>
 </div>
 
-<div style="text-align: center; margin-top: 30px; padding-bottom: 40px;">
+<div style="text-align: center; margin-top: 50px; padding-bottom: 40px;">
     <form action="{% url 'logout' %}" method="POST" style="display: inline;">
         {% csrf_token %}
-        <button type="submit" style="background-color: transparent; border: 2px solid #dc3545; color: #dc3545; padding: 10px 30px; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s; font-family: Arial;">
+        <button type="submit" style="background-color: transparent; border: 2px solid #dc3545; color: #dc3545; padding: 12px 40px; cursor: pointer; border-radius: 30px; font-weight: bold; transition: 0.3s; font-family: Arial; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">
             Sair do Sistema
         </button>
     </form>

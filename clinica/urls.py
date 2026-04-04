@@ -21,5 +21,6 @@ urlpatterns = [
     path('editar-medico/<int:id>/', views.editar_medico, name='editar_medico'),
     path('editar-paciente/<int:id>/', views.editar_paciente, name='editar_paciente'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('api/horarios-livres/', views.buscar_horarios_livres, name='api_horarios_livres'),
 
 ]

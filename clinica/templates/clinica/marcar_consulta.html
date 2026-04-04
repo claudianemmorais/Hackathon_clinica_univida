@@ -1,57 +1,121 @@
+<style>
+    .botao-horario {
+        padding: 10px;
+        border: 2px solid #004080;
+        background: white;
+        color: #004080;
+        border-radius: 6px;
+        cursor: pointer;
+        text-align: center;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+    .botao-horario:hover {
+        background: #eef6ff;
+    }
+    .botao-horario.selecionado {
+        background: #004080;
+        color: white;
+    }
+</style>
+
 <div style="background-color: #004080; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
     <h2 style="margin: 0;">{% if editando %} Editar Consulta {% else %} Marcar Nova Consulta {% endif %}</h2>
 </div>
 
 <div style="max-width: 600px; margin: 40px auto; font-family: Arial; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
-    <h2 style="color: #004080; text-align: center; border-bottom: 2px solid #ADD8E6; padding-bottom: 10px;">
-        🗓️ Agendar Nova Consulta
-    </h2>
-
+    
     <form method="POST" style="margin-top: 20px;">
         {% csrf_token %}
 
-        {% if e_atendente %}
-        <div style="margin-bottom: 15px;">
-            <label style="font-weight: bold; color: #333;">Selecionar Paciente:</label>
-            <select name="paciente" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; background: #fffcf0;">
-                <option value="">-- Escolha o Paciente --</option>
-                {% for p in pacientes %}
-                    <option value="{{ p.id }}">{{ p.nome }} (CPF: {{ p.cpf }})</option>
-                {% endfor %}
-            </select>
-        </div>
+        {% if is_atendente or user.is_superuser %}
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold; color: #333;">Selecionar Paciente:</label>
+                <select name="paciente" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; background: #fffcf0;">
+                    <option value="">-- Escolha o Paciente --</option>
+                    {% for p in pacientes %}
+                        <option value="{{ p.id }}" {% if form.instance.paciente.id == p.id %} selected {% endif %}>
+                            {{ p.nome }} (CPF: {{ p.cpf }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
         {% endif %}
 
         <div style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">Médico e Especialidade:</label>
-            <select name="medico" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
-                {% for m in medicos %}
-                    <option value="{{ m.id }}">Dr(a). {{ m.nome }} - {{ m.especialidade }}</option>
+            <label style="font-weight: bold;">Especialidade:</label>
+            <select id="select_especialidade" onchange="filtrarMedicosPorEsp()" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
+                <option value="">Selecione a especialidade...</option>
+                {% for esp in especialidades %}
+                    <option value="{{ esp.id }}" {% if form.instance.medico.especialidade.id == esp.id %} selected {% endif %}>
+                        {{ esp.nome }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
 
         <div style="margin-bottom: 15px;">
-            <label style="font-weight: bold;">Data e Horário:</label>
-            <input type="datetime-local" name="data_hora" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
+            <label style="font-weight: bold;">Médico:</label>
+            <select name="medico" id="select_medico" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
+                <option value="">Selecione a especialidade primeiro...</option>
+                {% if editando %}
+                    <option value="{{ form.instance.medico.id }}" selected>Dr(a). {{ form.instance.medico.nome }}</option>
+                {% endif %}
+            </select>
         </div>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">1. Escolha a Data:</label>
+                <input type="date" id="id_data" name="data_apenas" required 
+                    onchange="carregarHorarios()"
+                    style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-top: 8px;">
+            </div>
+
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">2. Horários Disponíveis:</label>
+                <div id="container_horarios" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 8px;">
+                    <p id="placeholder_msg" style="color: #999; font-size: 0.9em; grid-column: 1/-1;">Selecione uma data para ver os horários.</p>
+                </div>
+                <small id="msg_disponibilidade" style="color: #d9534f; display: none; margin-top: 10px; font-weight: bold;"></small>
+            </div>
+        </div>
+
+        <input type="hidden" id="select_horario" name="hora_apenas" required>
+        <input type="hidden" name="data_hora" id="id_data_hora_full">
 
         <div style="margin-bottom: 20px;">
             <label style="font-weight: bold;">Observações (Opcional):</label>
-            <textarea name="observacoes" rows="3" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;"></textarea>
+            <textarea name="observacoes" rows="3" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">{{ form.instance.observacoes }}</textarea>
         </div>
 
         <button type="submit" style="width: 100%; background: #004080; color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1.1em;">
-            Confirmar Agendamento
+            {% if editando %} Salvar Alterações {% else %} Confirmar Agendamento {% endif %}
         </button>
     </form>
-    
+
     <div style="text-align: center; margin-top: 20px;">
-        <a href="javascript:history.back()" style="color: #666; text-decoration: none;">← Cancelar e Voltar</a>
+        {% if editando %}
+            {# Lógica para quando está EDITANDO uma consulta existente #}
+            <a href="{% url 'gerenciar_consultas' %}" style="color: #666; text-decoration: none; font-weight: bold;">
+                Cancelar
+            </a>
+        {% else %}
+            {# Lógica para quando está MARCANDO uma nova consulta #}
+            {% if is_atendente or user.is_superuser %}
+                <a href="{% url 'painel_atendente' %}" style="color: #666; text-decoration: none; font-weight: bold;">
+                    Cancelar
+                </a>
+            {% else %}
+                <a href="{% url 'painel_paciente' %}" style="color: #666; text-decoration: none; font-weight: bold;">
+                    Cancelar
+                </a>
+            {% endif %}
+        {% endif %}
     </div>
 </div>
 
-{{ medicos_json|json_script:"dados-medicos-paciente" }}
+{{ medicos_json|safe|json_script:"dados-medicos-paciente" }}
 
 <script>
     function filtrarMedicosPorEsp() {
@@ -67,30 +131,80 @@
         medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
 
         listaMedicos.forEach(function(medico) {
-            if (Number(medico.especialidade_id) == Number(espId)) {
+            if (String(medico.especialidade_id) === String(espId)) {
                 let opt = document.createElement('option');
                 opt.value = medico.id;
-                opt.text = "Dr. " + medico.nome;
+                opt.text = "Dr(a). " + medico.nome;
                 medicoSelect.add(opt);
             }
         });
+        // Limpa horários se mudar o médico
+        document.getElementById('container_horarios').innerHTML = '<p style="color: #999; font-size: 0.9em; grid-column: 1/-1;">Selecione uma data para ver os horários.</p>';
+    }
 
-        if (medicoSelect.options.length === 1 && espId !== "") {
-            medicoSelect.innerHTML = '<option value="">Nenhum médico nesta especialidade</option>';
+    async function carregarHorarios() {
+        const medicoId = document.getElementById('select_medico').value;
+        const dataVal = document.getElementById('id_data').value;
+        const container = document.getElementById('container_horarios');
+        const msgErro = document.getElementById('msg_disponibilidade');
+        const inputHoraOculto = document.getElementById('select_horario');
+
+        if (!medicoId || !dataVal) {
+            if (!medicoId) alert("Por favor, selecione um médico primeiro.");
+            return;
+        }
+
+        // Feedback visual de carregando
+        container.innerHTML = '<p style="grid-column: 1/-1;">Buscando horários...</p>';
+        msgErro.style.display = 'none';
+        inputHoraOculto.value = ""; 
+
+        try {
+            const response = await fetch(`{% url 'api_horarios_livres' %}?medico=${medicoId}&data=${dataVal}`);
+            const data = await response.json();
+
+            container.innerHTML = ''; // Limpa o "Buscando..."
+
+            if (!response.ok) {
+                msgErro.innerText = data.erro || "Médico indisponível nesta data.";
+                msgErro.style.display = 'block';
+                container.innerHTML = '<p style="color: #999; font-size: 0.9em; grid-column: 1/-1;">Indisponível.</p>';
+                return;
+            }
+
+            if (data.horarios.length === 0) {
+                msgErro.innerText = "Agenda lotada para este dia!";
+                msgErro.style.display = 'block';
+                return;
+            }
+
+            // CRIANDO OS BOTÕES NA TELA
+            data.horarios.forEach(hora => {
+                const btn = document.createElement('div');
+                btn.className = 'botao-horario';
+                btn.innerText = hora;
+                
+                btn.onclick = function() {
+                    // Remove destaque de todos
+                    document.querySelectorAll('.botao-horario').forEach(b => b.classList.remove('selecionado'));
+                    // Destaca o clicado
+                    btn.classList.add('selecionado');
+                    // Salva o valor no input para o Django receber
+                    inputHoraOculto.value = hora;
+                };
+                
+                container.appendChild(btn);
+            });
+
+        } catch (error) {
+            console.error("Erro:", error);
+            container.innerHTML = '<p style="color:red; grid-column: 1/-1;">Erro ao carregar horários.</p>';
         }
     }
 
     window.onload = function() {
-        const dataInput = document.querySelector('input[type="datetime-local"]');
-        if(dataInput) {
-            dataInput.style.width = "100%";
-            dataInput.style.padding = "10px";
-            dataInput.style.border = "1px solid #ccc";
-            dataInput.style.borderRadius = "5px";
-        }
-
-        const espSelecionada = document.getElementById('select_especialidade').value;
-        if (espSelecionada) {
+        const espId = document.getElementById('select_especialidade').value;
+        if (espId) {
             filtrarMedicosPorEsp();
             const idMedicoSalvo = "{{ form.instance.medico.id }}";
             if (idMedicoSalvo && idMedicoSalvo !== "None") {
@@ -98,4 +212,69 @@
             }
         }
     };
+
+    // Combina Data + Hora antes de enviar
+    document.querySelector('form').onsubmit = function(e) {
+        const data = document.getElementById('id_data').value;
+        const hora = document.getElementById('select_horario').value;
+        
+        if (!hora) {
+            alert("Por favor, selecione um horário clicando em um dos botões azuis.");
+            e.preventDefault();
+            return false;
+        }
+
+        document.getElementById('id_data_hora_full').value = data + ' ' + hora;
+    };
 </script>
+
+    <!-- async function carregarHorarios() {
+            const medicoId = document.getElementById('select_medico').value;
+            const dataVal = document.getElementById('id_data').value;
+            const horarioSelect = document.getElementById('select_horario');
+            const msgErro = document.getElementById('msg_disponibilidade');
+
+            if (!medicoId || !dataVal) return;
+
+            horarioSelect.innerHTML = '<option>Carregando...</option>';
+            msgErro.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/horarios-livres/?medico=${medicoId}&data=${dataVal}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    horarioSelect.innerHTML = '<option value="">Indisponível</option>';
+                    msgErro.innerText = data.erro || "Sem horários";
+                    msgErro.style.display = 'block';
+                    return;
+                }
+
+                horarioSelect.innerHTML = '<option value="">Escolha um horário...</option>';
+                data.horarios.forEach(hora => {
+                    let opt = document.createElement('option');
+                    opt.value = hora;
+                    opt.text = hora;
+                    horarioSelect.add(opt);
+                });
+
+                if(data.horarios.length === 0) {
+                    msgErro.innerText = "Agenda lotada para este dia!";
+                    msgErro.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error("Erro ao buscar horários:", error);
+            }
+    }
+
+    // Antes de enviar o form, combina data e hora no campo oculto
+    document.querySelector('form').onsubmit = function() {
+        const data = document.getElementById('id_data').value;
+        const hora = document.getElementById('select_horario').value;
+        if (data && hora) {
+            document.getElementById('id_data_hora_full').value = data + ' ' + hora;
+        }
+    };
+
+</script> -->

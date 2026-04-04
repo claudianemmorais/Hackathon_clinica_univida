@@ -5,10 +5,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from .models import Agendamento, Medico, Especialidade, Atendente, Paciente, Disponibilidade
 from .forms import AgendamentoForm
+from django.core.serializers.json import DjangoJSONEncoder
 from django.shortcuts import get_object_or_404, redirect
 import json
 import re
-from django.core.serializers.json import DjangoJSONEncoder
+from django.http import JsonResponse
+from datetime import datetime, timedelta
+
 
 def cpf_valido(cpf):
     # Remove qualquer caractere que não seja número
@@ -23,6 +26,50 @@ def cpf_valido(cpf):
         return False
         
     return cpf # Retorna o CPF limpo (só números)
+
+def buscar_horarios_livres(request):
+    medico_id = request.GET.get('medico')
+    data_str = request.GET.get('data')
+    
+    if not medico_id or not data_str:
+        return JsonResponse({'horarios': []})
+
+    try:
+        data_selecionada = datetime.strptime(data_str, '%Y-%m-%d').date()
+        dia_semana = data_selecionada.weekday() 
+        
+        # Filtra a disponibilidade do médico para o dia da semana
+        disponibilidades = Disponibilidade.objects.filter(medico_id=medico_id, dia_semana=dia_semana)
+        
+        if not disponibilidades.exists():
+            return JsonResponse({'erro': 'O médico não atende neste dia da semana.'}, status=400)
+
+        horarios_possiveis = []
+        for disp in disponibilidades:
+            # IMPORTANTE: Use 'horario_inicio' e 'horario_fim' se forem esses os nomes no seu Model
+            atual = datetime.combine(data_selecionada, disp.horario_inicio)
+            fim = datetime.combine(data_selecionada, disp.horario_fim)
+            
+            while atual < fim:
+                horarios_possiveis.append(atual.strftime('%H:%M'))
+                atual += timedelta(hours=1) # Consultas de 1 em 1 hora
+
+        # Busca horários que já possuem agendamento para este médico nesta data
+        ocupados = Agendamento.objects.filter(
+            medico_id=medico_id, 
+            data_hora__date=data_selecionada
+        ).values_list('data_hora__time', flat=True)
+        
+        ocupados_str = [t.strftime('%H:%M') for t in ocupados]
+        
+        # Filtra apenas os que não estão ocupados
+        horarios_livres = [h for h in horarios_possiveis if h not in ocupados_str]
+
+        return JsonResponse({'horarios': sorted(horarios_livres)})
+        
+    except Exception as e:
+        # Se algo der errado no servidor, retorna o erro para o console do navegador
+        return JsonResponse({'erro': str(e)}, status=500)
 
 @login_required
 def agenda_medico(request):
@@ -69,9 +116,17 @@ def painel_atendente(request):
 @login_required
 def marcar_consulta(request):
     medicos = Medico.objects.all()
-    # Verifica se quem está logado é uma atendente
     atendente = Atendente.objects.filter(usuario=request.user).first()
     pacientes = Paciente.objects.all() if atendente else None
+    especialidades = Especialidade.objects.all()
+
+    if atendente:
+        pacientes = Paciente.objects.all()
+    else:
+        pacientes = Paciente.objects.filter(usuario=request.user)
+
+    medicos_data = list(Medico.objects.values('id', 'nome', 'especialidade_id'))
+    medicos_json = json.dumps(medicos_data, cls=DjangoJSONEncoder)
 
     if request.method == "POST":
         medico_id = request.POST.get('medico')
@@ -98,12 +153,17 @@ def marcar_consulta(request):
     return render(request, 'clinica/marcar_consulta.html', {
         'medicos': medicos,
         'pacientes': pacientes,
-        'e_atendente': atendente is not None
+        'especialidades': especialidades,      
+        'medicos_json': medicos_json,         
+        'is_atendente': atendente is not None,
+        'editando': False
     })
 
 @login_required
 def editar_consulta(request, pk):
     consulta = get_object_or_404(Agendamento, pk=pk)
+    pacientes = Paciente.objects.all() 
+    especialidades = Especialidade.objects.all()
     is_atendente = Atendente.objects.filter(usuario=request.user).exists()
     
     if request.method == "POST":
@@ -118,7 +178,8 @@ def editar_consulta(request, pk):
     medicos_data = list(Medico.objects.values('id', 'nome', 'especialidade_id'))
     context = {
         'form': form,
-        'especialidades': Especialidade.objects.all(),
+        'pacientes': pacientes,
+        'especialidades': especialidades,
         'medicos_json': json.dumps(medicos_data, cls=DjangoJSONEncoder),
         'editando': True,
         'is_atendente': is_atendente # Importante para o botão Cancelar no HTML
@@ -344,8 +405,8 @@ def gerenciar_usuarios(request):
 def editar_medico(request, id):
     medico = get_object_or_404(Medico, id=id)
     especialidades = Especialidade.objects.all()
-    # Pegamos a primeira disponibilidade cadastrada (ou criamos uma nova lógica se quiser várias)
-    disponibilidade = Disponibilidade.objects.filter(medico=medico).first()
+    # Buscamos todas as disponibilidades do médico
+    disponibilidades = Disponibilidade.objects.filter(medico=medico)
     dias_semana = Disponibilidade.DIAS_SEMANA
 
     if request.method == "POST":
@@ -354,29 +415,31 @@ def editar_medico(request, id):
         medico.especialidade_id = request.POST.get('especialidade')
         medico.save()
 
-        # Atualizar Disponibilidade
-        dia = request.POST.get('dia_semana')
-        inicio = request.POST.get('horario_inicio')
-        fim = request.POST.get('horario_fim')
+        # Pegamos as listas de dados da agenda (múltiplos campos)
+        dias = request.POST.getlist('dia_semana')
+        inicios = request.POST.getlist('horario_inicio')
+        fims = request.POST.getlist('horario_fim')
 
-        if disponibilidade:
-            disponibilidade.dia_semana = dia
-            disponibilidade.horario_inicio = inicio
-            disponibilidade.horario_fim = fim
-            disponibilidade.save()
-        elif dia: # Se não tinha agenda e você preencheu agora
-            Disponibilidade.objects.create(
-                medico=medico, dia_semana=dia, 
-                horario_inicio=inicio, horario_fim=fim
-            )
+        # Para editar múltiplos, o caminho mais seguro é remover os antigos e criar os novos
+        disponibilidades.delete()
 
-        messages.success(request, "Cadastro e agenda atualizados!")
+        for i in range(len(dias)):
+            # Só cria se o dia for selecionado e os horários preenchidos
+            if dias[i] and inicios[i] and fims[i]:
+                Disponibilidade.objects.create(
+                    medico=medico, 
+                    dia_semana=dias[i], 
+                    horario_inicio=inicios[i], 
+                    horario_fim=fims[i]
+                )
+
+        messages.success(request, "Cadastro e agenda atualizados com sucesso!")
         return redirect('gerenciar_usuarios')
         
     return render(request, 'clinica/editar_medico.html', {
         'medico': medico, 
         'especialidades': especialidades,
-        'disponibilidade': disponibilidade,
+        'disponibilidades': disponibilidades, # Passando a lista completa
         'dias_semana': dias_semana
     })
 

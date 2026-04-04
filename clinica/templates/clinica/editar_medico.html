@@ -1,46 +1,102 @@
-<div style="max-width: 500px; margin: 50px auto; font-family: Arial; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-    <h2 style="color: #004080;">Editar Médico: {{ medico.nome }}</h2>
-    <form method="POST">
+<div style="max-width: 600px; margin: 50px auto; font-family: Arial, sans-serif; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+    <h2 style="color: #004080; border-bottom: 2px solid #ADD8E6; padding-bottom: 10px;">🩺 Editar Médico: {{ medico.nome }}</h2>
+    
+    <form method="POST" style="margin-top: 20px;">
         {% csrf_token %}
+        
         <div style="margin-bottom: 15px;">
-            <label>Nome:</label><br>
-            <input type="text" name="nome" value="{{ medico.nome }}" required style="width: 100%; padding: 10px;">
+            <label style="font-weight: bold;">Nome Completo:</label>
+            <input type="text" name="nome" value="{{ medico.nome }}" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
         </div>
+
         <div style="margin-bottom: 15px;">
-            <label>E-mail:</label><br>
-            <input type="email" name="email" value="{{ medico.email }}" required style="width: 100%; padding: 10px;">
+            <label style="font-weight: bold;">E-mail:</label>
+            <input type="email" name="email" value="{{ medico.email }}" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
         </div>
+
         <div style="margin-bottom: 15px;">
-            <label>Especialidade:</label><br>
-            <select name="especialidade" style="width: 100%; padding: 10px;">
+            <label style="font-weight: bold;">Especialidade:</label>
+            <select name="especialidade" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; background: white;">
                 {% for esp in especialidades %}
                     <option value="{{ esp.id }}" {% if esp.id == medico.especialidade.id %}selected{% endif %}>{{ esp.nome }}</option>
                 {% endfor %}
             </select>
         </div>
-        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
-        <h4 style="color: #004080;">📅 Editar Agenda</h4>
 
-        <div style="margin-bottom: 15px;">
-            <label>Dia da Semana:</label>
-            <select name="dia_semana" style="width: 100%; padding: 10px;">
-                {% for id, nome in dias_semana %}
-                    <option value="{{ id }}" {% if disponibilidade.dia_semana == id %}selected{% endif %}>{{ nome }}</option>
-                {% endfor %}
-            </select>
+        <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
+        
+        <h4 style="color: #004080; margin-bottom: 15px;">📅 Editar Agenda de Atendimento</h4>
+
+        <div id="agenda-container">
+            {% for disp in disponibilidades %}
+            <div class="agenda-item" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end; background: #f9f9f9; padding: 10px; border-radius: 8px;">
+                <div style="flex: 2;">
+                    <label style="font-size: 0.8em; font-weight: bold;">Dia da Semana:</label>
+                    <select name="dia_semana" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                        {% for id, nome in dias_semana %}
+                            <option value="{{ id }}" {% if disp.dia_semana == id %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.8em; font-weight: bold;">Início:</label>
+                    <input type="time" name="horario_inicio" value="{{ disp.horario_inicio|time:'H:i' }}" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.8em; font-weight: bold;">Fim:</label>
+                    <input type="time" name="horario_fim" value="{{ disp.horario_fim|time:'H:i' }}" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                </div>
+            </div>
+            {% empty %}
+            <div class="agenda-item" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end; background: #f9f9f9; padding: 10px; border-radius: 8px;">
+                <div style="flex: 2;">
+                    <label style="font-size: 0.8em;">Dia da Semana:</label>
+                    <select name="dia_semana" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                        <option value="">Selecione...</option>
+                        {% for id, nome in dias_semana %}
+                            <option value="{{ id }}">{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.8em;">Início:</label>
+                    <input type="time" name="horario_inicio" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.8em;">Fim:</label>
+                    <input type="time" name="horario_fim" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                </div>
+            </div>
+            {% endfor %}
         </div>
 
-        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-            <div style="flex: 1;">
-                <label>Início:</label>
-                <input type="time" name="horario_inicio" value="{{ disponibilidade.horario_inicio|time:'H:i' }}" style="width: 100%; padding: 10px;">
-            </div>
-            <div style="flex: 1;">
-                <label>Fim:</label>
-                <input type="time" name="horario_fim" value="{{ disponibilidade.horario_fim|time:'H:i' }}" style="width: 100%; padding: 10px;">
-            </div>
+        <button type="button" onclick="adicionarDia()" style="background: #e7f3ff; color: #004080; border: 1px solid #004080; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 0.9em; font-weight: bold; margin-top: 10px;">
+            + Adicionar outro dia
+        </button>
+
+        <div style="margin-top: 30px; display: flex; gap: 10px;">
+            <button type="submit" style="flex: 2; background: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                Salvar Alterações
+            </button>
+            <a href="{% url 'gerenciar_usuarios' %}" style="flex: 1; text-align: center; background: #6c757d; color: white; text-decoration: none; padding: 12px; border-radius: 5px; font-weight: bold;">
+                Cancelar
+            </a>
         </div>
-        <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Salvar Alterações</button>
-        <a href="{% url 'gerenciar_usuarios' %}" style="margin-left: 10px; color: #666;">Cancelar</a>
     </form>
 </div>
+
+<script>
+    function adicionarDia() {
+        const container = document.getElementById('agenda-container');
+        // Pega o primeiro item como modelo
+        const itens = container.querySelectorAll('.agenda-item');
+        const novoItem = itens[0].cloneNode(true);
+        
+        // Limpa os valores dos campos clonados
+        novoItem.querySelectorAll('select, input').forEach(field => {
+            field.value = "";
+        });
+        
+        container.appendChild(novoItem);
+    }
+</script>
