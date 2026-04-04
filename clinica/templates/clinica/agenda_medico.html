@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Agenda Médica - UniVida</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Barra Superior */
+        .header-agenda {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-agenda h1 { margin: 0; font-size: 22px; }
+
+        /* Botão Sair (Canto Superior Direito) */
+        .btn-sair {
+        background-color: #ADD8E6;
+        color: #004080;          
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+        transition: 0.3s;
+        border: none;
+        display: inline-block;
+        }
+
+        .btn-sair:hover {
+            background-color: #87CEEB; 
+            color: #002D5A;          
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Tabela Estilizada */
+        .container-tabela {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h3 { color: #004080; margin-top: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: #004080;
+            color: white;
+            text-align: left;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+
+        tr:hover { background-color: #f9f9f9; }
+
+        .sem-consultas {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+
+        .card-consulta {
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+        border-left: 10px solid #004080; /* Cor padrão: Azul */
+        }
+
+        .consulta-realizada {
+            background: #f8fff8 !important;
+            border-left-color: #28a745 !important; /* Cor quando realizada: Verde */
+        }
+
+        /* Estilo para o cabeçalho clicável do Paciente */
+        .accordion-header {
+            background-color: #f4f7f6;
+            color: #004080;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .accordion-header:hover {
+            background-color: #e0f2f1; /* Cor de destaque ao passar o mouse */
+        }
+
+        /* Ícone de seta (indicador de abrir/fechar) */
+        .icon-seta {
+            transition: transform 0.3s;
+            font-size: 0.8em;
+        }
+
+        /* Classe que será adicionada pelo JS quando o menu estiver aberto */
+        .active .icon-seta {
+            transform: rotate(180deg); /* Gira a seta */
+        }
+
+        /* Conteúdo do Prontuário (começa escondido) */
+        .accordion-content {
+            max-height: 0; /* Altura zero para esconder */
+            overflow: hidden; /* Esconde o conteúdo que vazar */
+            transition: max-height 0.3s ease-out; /* Animação suave de abertura */
+            background-color: white;
+        }
+
+        /* Ajuste no card principal para tirar padding fixo */
+        .card-consulta {
+            border: 1px solid #ddd;
+            margin-bottom: 15px; /* Espaçamento entre os pacientes */
+            border-radius: 8px;
+            overflow: hidden; /* Garante que o conteúdo respeite o border-radius */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Classe base para todos os cards */
+        .card-consulta {
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            background-color: white;
+            /* Borda padrão (Pendente) */
+            border-left: 10px solid #004080; 
+        }
+
+        /* Classe específica para quando a consulta estiver Realizada */
+        .card-realizada {
+            border-left-color: #28a745 !important;
+            background-color: #f8fff8;
+        }
+
+        .data-badge {
+            background-color: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #495057;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-agenda">
+        <h1> Dr(a). {{ medico.nome }}</h1>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <form method="GET" style="display: flex; gap: 10px; background: white; padding: 5px 15px; border-radius: 8px;">
+                <label style="color: #004080; font-weight: bold; align-self: center;">📅 Consultar Dia:</label>
+                <input type="date" name="data_filtro" value="{{ data_selecionada }}" onchange="this.form.submit()" style="border: 1px solid #ccc; padding: 5px; border-radius: 4px;">
+                {% if data_selecionada %}
+                    <a href="{% url 'agenda_medico' %}" style="color: #dc3545; text-decoration: none; align-self: center; font-size: 12px;">Limpar</a>
+                {% endif %}
+            </form>
+            <form action="{% url 'logout' %}" method="POST"> {% csrf_token %} <button class="btn-sair">Sair</button></form>
+        </div>
+    </div>
+
+    <div class="container-tabela">
+        <h3>{% if data_selecionada %}Consultas de {{ data_selecionada|date:"d/m/Y" }}{% else %}Próximas Consultas{% endif %}</h3>
+        
+        {% for consulta in consultas %}
+        <div class="card-consulta {% if consulta.realizada %}card-realizada{% endif %}">
+            
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    {% if consulta.realizada %}
+                        <span style="color: #28a745; font-size: 1.2em;">✅</span>
+                    {% else %}
+                        <span style="color: #004080; font-size: 1.2em;">⏳</span>
+                    {% endif %}
+                    <span>{{ consulta.paciente.nome }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px; color: #666; font-size: 0.9em;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span class="data-badge">{{ consulta.data_hora|date:"d/m" }}</span>
+                        <span style="font-weight: bold; color: #004080;">{{ consulta.data_hora|date:"H:i" }}</span>
+                    </div>
+                    <span class="icon-seta">▼</span>
+                </div>
+            </div>
+
+            <div class="accordion-content">
+                <form method="POST" style="padding: 20px; border-top: 1px solid #eee;">
+                    {% csrf_token %}
+                    <input type="hidden" name="consulta_id" value="{{ consulta.id }}">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+                        <div>
+                            <label style="font-weight: bold; font-size: 0.9em;">Observações/Sintomas:</label>
+                            <textarea name="observacoes" style="width: 100%; height: 100px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; padding: 8px;">{{ consulta.observacoes }}</textarea>
+                        </div>
+                        <div>
+                            <label style="font-weight: bold; font-size: 0.9em; color: #004080;">Prescrição/Receituário:</label>
+                            <textarea name="prescricao" placeholder="Digite os medicamentos e doses..." style="width: 100%; height: 100px; margin-top: 5px; border: 1px solid #004080; border-radius: 4px; padding: 8px;">{{ consulta.prescricao|default:"" }}</textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 10px; border-radius: 5px;">
+                        <label style="cursor: pointer; font-weight: bold; color: #28a745; font-family: sans-serif;">
+                            <input type="checkbox" name="realizada" {% if consulta.realizada %}checked{% endif %}> Marcar como Atendido
+                        </label>
+                        <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: sans-serif; transition: 0.3s;">
+                            Salvar Prontuário
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+            <p class="sem-consultas">Nenhuma consulta encontrada para este período.</p>
+        {% endfor %}
+    </div>
+    <script>
+        function toggleAccordion(header) {
+            // Encontra o card pai (card-consulta)
+            const card = header.parentElement;
+            // Encontra o conteúdo associado a este cabeçalho
+            const content = header.nextElementSibling;
+            
+            // Alterna a classe 'active' no cabeçalho para girar a seta
+            header.classList.toggle("active");
+            
+            // Se estiver aberto, fecha. Se estiver fechado, abre calculando a altura.
+            if (content.style.maxHeight && content.style.maxHeight !== "0px") {
+                content.style.maxHeight = "0px";
+            } else {
+                // scrollHeight pega a altura total do conteúdo real, mesmo escondido
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+            
+            // Opcional: Fecha os outros acordeões ao abrir um (efeito sanfona único)
+            /*
+            document.querySelectorAll('.accordion-content').forEach(otherContent => {
+                if (otherContent !== content) {
+                    otherContent.style.maxHeight = "0px";
+                    otherContent.previousElementSibling.classList.remove("active");
+                }
+            });
+            */
+        }
+    </script>
+
+</body>
+</html>

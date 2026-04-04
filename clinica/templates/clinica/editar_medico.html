@@ -1,0 +1,46 @@
+<div style="max-width: 500px; margin: 50px auto; font-family: Arial; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #004080;">Editar Médico: {{ medico.nome }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Nome:</label><br>
+            <input type="text" name="nome" value="{{ medico.nome }}" required style="width: 100%; padding: 10px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>E-mail:</label><br>
+            <input type="email" name="email" value="{{ medico.email }}" required style="width: 100%; padding: 10px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Especialidade:</label><br>
+            <select name="especialidade" style="width: 100%; padding: 10px;">
+                {% for esp in especialidades %}
+                    <option value="{{ esp.id }}" {% if esp.id == medico.especialidade.id %}selected{% endif %}>{{ esp.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
+        <h4 style="color: #004080;">📅 Editar Agenda</h4>
+
+        <div style="margin-bottom: 15px;">
+            <label>Dia da Semana:</label>
+            <select name="dia_semana" style="width: 100%; padding: 10px;">
+                {% for id, nome in dias_semana %}
+                    <option value="{{ id }}" {% if disponibilidade.dia_semana == id %}selected{% endif %}>{{ nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <div style="flex: 1;">
+                <label>Início:</label>
+                <input type="time" name="horario_inicio" value="{{ disponibilidade.horario_inicio|time:'H:i' }}" style="width: 100%; padding: 10px;">
+            </div>
+            <div style="flex: 1;">
+                <label>Fim:</label>
+                <input type="time" name="horario_fim" value="{{ disponibilidade.horario_fim|time:'H:i' }}" style="width: 100%; padding: 10px;">
+            </div>
+        </div>
+        <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Salvar Alterações</button>
+        <a href="{% url 'gerenciar_usuarios' %}" style="margin-left: 10px; color: #666;">Cancelar</a>
+    </form>
+</div>

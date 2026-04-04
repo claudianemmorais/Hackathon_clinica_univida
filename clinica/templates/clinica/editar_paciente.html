@@ -1,0 +1,20 @@
+<div style="max-width: 500px; margin: 50px auto; font-family: Arial; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #004080;">Editar Paciente: {{ paciente.nome }}</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Nome:</label><br>
+            <input type="text" name="nome" value="{{ paciente.nome }}" required style="width: 100%; padding: 10px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Telefone:</label><br>
+            <input type="text" name="telefone" value="{{ paciente.telefone }}" required style="width: 100%; padding: 10px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>E-mail:</label><br>
+            <input type="email" name="email" value="{{ paciente.email }}" style="width: 100%; padding: 10px;">
+        </div>
+        <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Salvar Alterações</button>
+        <a href="{% url 'gerenciar_usuarios' %}" style="margin-left: 10px; color: #666;">Cancelar</a>
+    </form>
+</div>

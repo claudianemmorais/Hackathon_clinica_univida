@@ -1,76 +1,101 @@
-<div style="background-color: #004080; color: white; padding: 20px;">
-    <h2>Marcar Nova Consulta</h2>
+<div style="background-color: #004080; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <h2 style="margin: 0;">{% if editando %} Editar Consulta {% else %} Marcar Nova Consulta {% endif %}</h2>
 </div>
 
-<form method="POST" style="padding: 30px; max-width: 500px; margin: auto;">
-    {% csrf_token %}
+<div style="max-width: 600px; margin: 40px auto; font-family: Arial; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+    <h2 style="color: #004080; text-align: center; border-bottom: 2px solid #ADD8E6; padding-bottom: 10px;">
+        🗓️ Agendar Nova Consulta
+    </h2>
+
+    <form method="POST" style="margin-top: 20px;">
+        {% csrf_token %}
+
+        {% if e_atendente %}
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold; color: #333;">Selecionar Paciente:</label>
+            <select name="paciente" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; background: #fffcf0;">
+                <option value="">-- Escolha o Paciente --</option>
+                {% for p in pacientes %}
+                    <option value="{{ p.id }}">{{ p.nome }} (CPF: {{ p.cpf }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Médico e Especialidade:</label>
+            <select name="medico" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
+                {% for m in medicos %}
+                    <option value="{{ m.id }}">Dr(a). {{ m.nome }} - {{ m.especialidade }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Data e Horário:</label>
+            <input type="datetime-local" name="data_hora" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold;">Observações (Opcional):</label>
+            <textarea name="observacoes" rows="3" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc;"></textarea>
+        </div>
+
+        <button type="submit" style="width: 100%; background: #004080; color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1.1em;">
+            Confirmar Agendamento
+        </button>
+    </form>
     
-    <div style="margin-bottom: 15px;">
-        <label>Escolha a Data e Hora:</label><br>
-        {{ form.data_hora }}
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="javascript:history.back()" style="color: #666; text-decoration: none;">← Cancelar e Voltar</a>
     </div>
-
-    <div style="margin-bottom: 15px;">
-        <label>Especialidade:</label><br>
-        <select id="select_especialidade" onchange="filtrarMedicosPorEsp()">
-            <option value="">Selecione...</option>
-            {% for esp in especialidades %}
-            <option value="{{ esp.id }}">{{ esp.nome }}</option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <div style="margin-bottom: 15px;">
-        <label>Médico:</label><br>
-        <select name="medico" id="select_medico" required>
-            <option value="">Selecione a especialidade primeiro</option>
-        </select>
-    </div>
-
-    <input type="hidden" name="paciente" value="{{ form.initial.paciente.id }}">
-
-    <button type="submit" style="background-color: #28a745; color: white; padding: 15px; border: none; width: 100%;">Salvar Agendamento</button>
-    <br><br>
-    <a href="{% url 'painel_paciente' %}"><button type="button" style="background-color: #004080; color: white; width: 100%;">Voltar</button></a>
-</form>
+</div>
 
 {{ medicos_json|json_script:"dados-medicos-paciente" }}
 
 <script>
-function filtrarMedicosPorEsp() {
-    const espId = document.getElementById('select_especialidade').value;
-    const medicoSelect = document.getElementById('select_medico');
-    
-    // Lemos o pacote de dados que o Django deixou no HTML
-    const listaMedicos = JSON.parse(document.getElementById('dados-medicos-paciente').textContent);
-    
-    medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
+    function filtrarMedicosPorEsp() {
+        const espId = document.getElementById('select_especialidade').value;
+        const medicoSelect = document.getElementById('select_medico');
+        const dadosElemento = document.getElementById('dados-medicos-paciente');
 
-    // Filtramos usando JS puro, sem tags do Django no meio do caminho
-    listaMedicos.forEach(function(medico) {
-        if (String(medico.especialidade_id) === String(espId)) {
-            let opt = document.createElement('option');
-            opt.value = medico.id;
-            opt.text = "Dr. " + medico.nome;
-            medicoSelect.add(opt);
+        if (!dadosElemento) return;
+
+        let listaMedicos = JSON.parse(dadosElemento.textContent);
+        if (typeof listaMedicos === 'string') listaMedicos = JSON.parse(listaMedicos);
+
+        medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
+
+        listaMedicos.forEach(function(medico) {
+            if (Number(medico.especialidade_id) == Number(espId)) {
+                let opt = document.createElement('option');
+                opt.value = medico.id;
+                opt.text = "Dr. " + medico.nome;
+                medicoSelect.add(opt);
+            }
+        });
+
+        if (medicoSelect.options.length === 1 && espId !== "") {
+            medicoSelect.innerHTML = '<option value="">Nenhum médico nesta especialidade</option>';
         }
-    });
-}
+    }
+
+    window.onload = function() {
+        const dataInput = document.querySelector('input[type="datetime-local"]');
+        if(dataInput) {
+            dataInput.style.width = "100%";
+            dataInput.style.padding = "10px";
+            dataInput.style.border = "1px solid #ccc";
+            dataInput.style.borderRadius = "5px";
+        }
+
+        const espSelecionada = document.getElementById('select_especialidade').value;
+        if (espSelecionada) {
+            filtrarMedicosPorEsp();
+            const idMedicoSalvo = "{{ form.instance.medico.id }}";
+            if (idMedicoSalvo && idMedicoSalvo !== "None") {
+                document.getElementById('select_medico').value = idMedicoSalvo;
+            }
+        }
+    };
 </script>
-
-<!-- <script>
-function filtrarMedicosPorEsp() {
-    const espId = document.getElementById('select_especialidade').value;
-    const medicoSelect = document.getElementById('select_medico');
-    medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
-
-    {% for med in todos_medicos %}
-        if ("{{ med.especialidade.id }}" == espId) {
-            let opt = document.createElement('option');
-            opt.value = "{{ med.id }}";
-            opt.text = "Dr. {{ med.nome }}";
-            medicoSelect.add(opt);
-        }
-    {% endfor %}
-}
-</script> -->

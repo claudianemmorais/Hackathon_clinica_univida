@@ -1,0 +1,70 @@
+<div style="background-color: #004080; color: white; padding: 20px; text-align: center; font-family: sans-serif;">
+    <h1 style="margin: 0;">📅 Central de Agendamentos - UniVida</h1>
+</div>
+
+<div style="max-width: 1100px; margin: 20px auto; font-family: Arial, sans-serif; padding: 20px;">
+    
+    <div style="background: #f4f7f6; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end; border: 1px solid #ddd;">
+        <form method="GET" style="display: flex; gap: 15px; width: 100%;">
+            <div style="flex: 1;">
+                <label style="font-weight: bold; font-size: 0.9em;">Filtrar Médico:</label><br>
+                <select name="medico" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="">Todos</option>
+                    {% for m in medicos %}
+                        <option value="{{ m.id }}" {% if request.GET.medico == m.id|stringformat:"i" %}selected{% endif %}>{{ m.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="flex: 1;">
+                <label style="font-weight: bold; font-size: 0.9em;">Filtrar Paciente:</label><br>
+                <select name="paciente" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="">Todos</option>
+                    {% for p in pacientes %}
+                        <option value="{{ p.id }}" {% if request.GET.paciente == p.id|stringformat:"i" %}selected{% endif %}>{{ p.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="flex: 1;">
+                <label style="font-weight: bold; font-size: 0.9em;">Data:</label><br>
+                <input type="date" name="data" value="{{ request.GET.data }}" style="width: 100%; padding: 7px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+
+            <button type="submit" style="background: #004080; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                🔍 Filtrar
+            </button>
+            
+            <a href="{% url 'ver_disponibilidade' %}" style="text-decoration: none; background: #bbb; color: white; padding: 10px 15px; border-radius: 5px; font-weight: bold;">Limpar</a>
+        </form>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        <thead>
+            <tr style="background: #ADD8E6; color: #004080; text-align: left;">
+                <th style="padding: 12px; border-bottom: 2px solid #004080;">Data / Hora</th>
+                <th style="padding: 12px; border-bottom: 2px solid #004080;">Médico</th>
+                <th style="padding: 12px; border-bottom: 2px solid #004080;">Paciente</th>
+                <th style="padding: 12px; border-bottom: 2px solid #004080;">Especialidade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for consulta in consultas %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 12px; font-weight: bold;">{{ consulta.data_hora|date:"d/m/Y H:i" }}</td>
+                <td style="padding: 12px;">Dr(a). {{ consulta.medico.nome }}</td>
+                <td style="padding: 12px;">{{ consulta.paciente.nome }}</td>
+                <td style="padding: 12px;"><span style="background: #e0f2f1; padding: 4px 8px; border-radius: 15px; font-size: 0.8em;">{{ consulta.medico.especialidade }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="padding: 20px; text-align: center; color: #999;">Nenhuma consulta encontrada para estes filtros.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 30px; text-align: center;">
+        <a href="{% url 'painel_atendente' %}" style="text-decoration: none; font-weight: bold; color: #004080;">← Voltar ao Painel Principal</a>
+    </div>
+</div>

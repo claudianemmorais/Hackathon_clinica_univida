@@ -34,6 +34,8 @@ class Agendamento(models.Model):
     medico = models.ForeignKey(Medico, on_delete=models.CASCADE)
     data_hora = models.DateTimeField()
     observacoes = models.TextField(blank=True, null=True)
+    prescricao = models.TextField(blank=True, null=True)
+    realizada = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.paciente} com {self.medico} em {self.data_hora}"
@@ -45,3 +47,19 @@ class Atendente(models.Model):
 
     def __str__(self):
         return self.nome
+    
+class Disponibilidade(models.Model):
+    DIAS_SEMANA = [
+        (0, 'Segunda-feira'),
+        (1, 'Terça-feira'),
+        (2, 'Quarta-feira'),
+        (3, 'Quinta-feira'),
+        (4, 'Sexta-feira'),
+    ]
+    medico = models.ForeignKey(Medico, on_delete=models.CASCADE)
+    dia_semana = models.IntegerField(choices=DIAS_SEMANA)
+    horario_inicio = models.TimeField()
+    horario_fim = models.TimeField()
+
+    def __str__(self):
+        return f"{self.medico.nome} - {self.get_dia_semana_display()}"

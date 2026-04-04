@@ -1,0 +1,135 @@
+<style>
+    .alert-box {
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid;
+        font-family: Arial, sans-serif;
+    }
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-color: #f5c6cb;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border-color: #c3e6cb;
+    }
+</style>
+
+<div style="max-width: 600px; margin: 40px auto; font-family: Arial, sans-serif; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+    <h2 style="color: #004080; text-align: center; border-bottom: 2px solid #ADD8E6; padding-bottom: 10px;">🩺 Cadastrar Novo Médico</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-box {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" style="margin-top: 20px;">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Nome Completo:</label>
+            <input type="text" name="nome" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">CPF (Login):</label>
+                <input type="text" name="cpf" maxlength="11" placeholder="Somente números"
+                    required 
+                    pattern="\d{11}" 
+                    title="Digite exatamente 11 números"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">Data de Nascimento:</label>
+                <input type="date" name="data_nascimento" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">Telefone:</label>
+                <input type="text" name="telefone" maxlength="15" placeholder="(00) 00000-0000"
+                    required 
+                    oninput="maskTelefone(this)"
+                    style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+            </div>
+            <div style="flex: 1;">
+                <label style="font-weight: bold;">Especialidade:</label>
+                <select name="especialidade" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; background: white;">
+                    <option value="">Selecione...</option>
+                    {% for esp in especialidades %}
+                        <option value="{{ esp.id }}">{{ esp.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">E-mail Corporativo:</label>
+            <input type="email" name="email" required placeholder="medico@univida.com" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+        </div>
+
+        <div style="margin-top: 25px; padding: 15px; border: 1px dashed #004080; border-radius: 8px; background: #f0f8ff;">
+            <h4 style="margin-top: 0; color: #004080;">📅 Definir Agenda do Médico</h4>
+            
+            <div id="agenda-container">
+                <div class="agenda-item" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end;">
+                    <div style="flex: 2;">
+                        <label style="font-size: 0.8em;">Dia da Semana:</label>
+                        <select name="dia_semana" class="form-control" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                            <option value="">Selecione...</option>
+                            {% for id, nome in dias_semana %}
+                                <option value="{{ id }}">{{ nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.8em;">Início:</label>
+                        <input type="time" name="horario_inicio" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.8em;">Fim:</label>
+                        <input type="time" name="horario_fim" style="width: 100%; padding: 7px; border-radius: 4px; border: 1px solid #ccc;">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="adicionarDia()" style="background: #ADD8E6; color: #004080; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; margin-top: 5px;">
+                + Adicionar outro dia
+            </button>
+        </div>
+
+        <div style="background: #f9f9f9; padding: 10px; border-radius: 6px; margin-bottom: 20px; font-size: 0.85em; color: #666; border-left: 4px solid #004080;">
+            ℹ️ O acesso do médico será via CPF.<br>
+            <strong>Usuário:</strong> CPF informado | <strong>Senha:</strong> cpf123
+        </div>
+
+        <button type="submit" style="width: 100%; background: #004080; color: white; border: none; padding: 12px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.3s;">
+            Finalizar Cadastro de Médico
+        </button>
+    </form>
+    
+    <a href="{% url 'painel_atendente' %}" style="display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none;">← Voltar ao Painel</a>
+</div>
+
+<script>
+    function adicionarDia() {
+        const container = document.getElementById('agenda-container');
+        const novoItem = container.querySelector('.agenda-item').cloneNode(true);
+        novoItem.querySelectorAll('select, input').forEach(field => field.value = "");
+        container.appendChild(novoItem);
+    }
+
+    function maskTelefone(v) {
+        v.value = v.value.replace(/\D/g, "");
+        v.value = v.value.replace(/^(\d{2})(\d)/g, "($1) $2");
+        v.value = v.value.replace(/(\d)(\d{4})$/, "$1-$2");
+    }
+</script>

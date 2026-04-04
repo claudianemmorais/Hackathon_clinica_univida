@@ -4,44 +4,29 @@
     <meta charset="UTF-8">
     <title>Gerenciar Consultas - UniVida</title>
     <style>
-        body { font-family: Arial; background-color: #f4f7f6; margin: 0; }
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; }
         .header-blue { background-color: #004080; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
         .search-container { padding: 10px; }
         .search-container input { padding: 8px; border-radius: 5px; border: 1px solid #ccc; width: 250px; }
+        .search-container button { padding: 8px 15px; background: #ADD8E6; border: none; border-radius: 5px; cursor: pointer; color: #004080; font-weight: bold; }
         
-        table { width: 95%; margin: 20px auto; border-collapse: collapse; background: white; }
+        table { width: 95%; margin: 20px auto; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
         th { background-color: #ADD8E6; color: #004080; }
         
-        .btn-edit { background-color: #004080; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; }
+        /* Botões de Ação */
+        .btn-edit { background-color: #004080; color: white !important; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9em; display: inline-block; }
+        .btn-delete { background-color: #dc3545; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9em; }
+        .btn-whatsapp { background-color: #25d366; color: white !important; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; font-weight: bold; display: inline-block; }
 
-        /* Estilo do Modal (Janela Flutuante) */
-        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: white; margin: 10% auto; padding: 20px; width: 40%; border-radius: 8px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-group select, .form-group input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
-        .btn-save { background-color: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer; }
-        .btn-cancel { background-color: #dc3545; color: white; padding: 10px 20px; border: none; cursor: pointer; }
+        .btn-voltar { display: inline-block; padding: 10px 20px; background-color: transparent; color: #004080; border: 2px solid #004080; border-radius: 6px; text-decoration: none; font-weight: bold; transition: all 0.3s ease; }
+        .btn-voltar:hover { background-color: #004080; color: white; transform: translateX(-5px); }
+        
+        .alert { width: 95%; margin: 10px auto; padding: 10px; border-radius: 5px; text-align: center; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
 
-        .btn-voltar {
-        display: inline-block;
-        padding: 10px 20px;
-        background-color: transparent;
-        color: #004080; /* Azul UniVida */
-        border: 2px solid #004080;
-        border-radius: 6px;
-        text-decoration: none;
-        font-weight: bold;
-        transition: all 0.3s ease;
-        }
-
-        .btn-voltar:hover {
-            background-color: #004080;
-            color: white;
-            transform: translateX(-5px); /* Efeito visual de "voltar" */
-        }
-
+        .btn-solicitar { background-color: #17a2b8; color: white !important; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; font-weight: bold; display: inline-block; border: none; cursor: pointer; }
+        .btn-solicitar:hover { background-color: #138496; }
     </style>
 </head>
 <body>
@@ -55,6 +40,12 @@
         </form>
     </div>
 </div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 
 <table>
     <thead>
@@ -74,20 +65,34 @@
             <td>{{ consulta.data_hora|date:"d/m/Y" }}</td>
             <td>{{ consulta.data_hora|date:"H:i" }}</td>
             <td>
-                <button class="btn-edit"onclick="abrirModal('{{ consulta.id }}', '{{ consulta.medico.especialidade.id }}', '{{ consulta.medico.id }}', '{{ consulta.data_hora|date:"Y-m-d\\TH:i" }}')">
-                    Editar
-                </button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="{% url 'editar_consulta' consulta.id %}" class="btn-edit">Editar</a>
+
+                    {% if is_atendente or user.is_superuser %}
+                        <form method="POST" action="{% url 'excluir_consulta' consulta.id %}" 
+                            onsubmit="return confirm('Deseja realmente cancelar este agendamento definitivamente?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">Excluir</button>
+                        </form>
+                    {% else %}
+                        <button type="button" 
+                                style="background-color: #004080; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9em; font-family: Arial, sans-serif; font-weight: 400;" 
+                                onclick="alert('Solicitação Enviada!\n\nSua mensagem para cancelar a consulta com o Dr. {{ consulta.medico.nome|escapejs }} foi encaminhada para a recepção.')">
+                            Solicitar Cancelamento
+                        </button>
+                    {% endif %}
+                </div>
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">Nenhuma consulta encontrada.</td></tr>
+        <tr><td colspan="5" style="text-align: center;">Nenhuma consulta encontrada.</td></tr>
         {% endfor %}
     </tbody>
 </table>
 
 <div style="margin: 20px auto; width: 95%;">
     {% if is_paciente %}
-    <a href="{% url 'painel_paciente' %}" class="btn-voltar">← Voltar para meu Painel</a>
+        <a href="{% url 'painel_paciente' %}" class="btn-voltar">← Voltar para meu Painel</a>
     {% elif is_atendente %}
         <a href="{% url 'painel_atendente' %}" class="btn-voltar">← Voltar para Gestão</a>
     {% elif user.is_superuser %}
@@ -95,64 +100,7 @@
     {% else %}
         <a href="{% url 'home_page' %}" class="btn-voltar">← Voltar ao Início</a>
     {% endif %}
-    DEBUG: Usuário: {{ user.username }} | Paciente: {{ is_paciente }} | Atendente: {{ is_atendente }}
 </div>
 
-<div id="modalEditar" class="modal">
-    <div class="modal-content">
-        <h3>Editar Agendamento</h3>
-        <form id="formEditar" method="POST" action="">
-            {% csrf_token %}
-            <div class="form-group">
-                <label>Data e Hora:</label>
-                <input type="datetime-local" id="edit_data" name="data_hora" required>
-            </div>
-            <div class="form-group">
-                <label>Especialidade:</label>
-                <select id="edit_especialidade" onchange="filtrarMedicos()">
-                    {% for esp in especialidades %}
-                    <option value="{{ esp.id }}">{{ esp.nome }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Médico:</label>
-                <select id="edit_medico" name="medico" required>
-                    </select>
-            </div>
-            <button type="submit" class="btn-save">Salvar Alterações</button>
-            <button type="button" class="btn-cancel" onclick="fecharModal()">Cancelar</button>
-        </form>
-    </div>
-</div>
-
-{{ medicos_json|json_script:"dados-medicos" }}
-
-<script>
-    function filtrarMedicos(selecionarMedId = null) {
-        const espIdSelecionada = document.getElementById('edit_especialidade').value;
-        const medicoSelect = document.getElementById('edit_medico');
-        
-        // Lemos os dados que o Django "escondeu" no ID 'dados-medicos'
-        const listaMedicos = JSON.parse(document.getElementById('dados-medicos').textContent);
-        
-        medicoSelect.innerHTML = '<option value="">Selecione um médico...</option>';
-
-        // Filtramos usando JavaScript puro
-        const medicosFiltrados = listaMedicos.filter(function(medico) {
-            return String(medico.especialidade_id) === String(espIdSelecionada);
-        });
-
-        medicosFiltrados.forEach(function(medico) {
-            let opt = document.createElement('option');
-            opt.value = medico.id;
-            opt.text = "Dr. " + medico.nome;
-            if (String(medico.id) === String(selecionarMedId)) {
-                opt.selected = true;
-            }
-            medicoSelect.add(opt);
-        });
-    }
-</script>
 </body>
 </html>

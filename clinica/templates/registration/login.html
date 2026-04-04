@@ -116,9 +116,30 @@
                 <strong>Se não, entre em contato conosco.</strong>
             </div>
 
+            {% if form.errors %}
+                <div style="color: #dc3545; background: #f8d7da; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; border: 1px solid #f5c6cb;">
+                    Usuário ou senha incorretos. Verifique os dados e tente novamente.
+                </div>
+            {% endif %}
+
             <form method="post">
                 {% csrf_token %}
-                {{ form.as_p }}
+                
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <label style="font-size: 14px; font-weight: bold; color: #333;">CPF (Apenas números):</label>
+                    <input type="text" name="username" id="id_username" 
+                        maxlength="11" 
+                        placeholder="Ex: 12345678901"
+                        pattern="\d{11}"
+                        title="Digite os 11 números do seu CPF"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        required>
+                </div>
+
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <label style="font-size: 14px; font-weight: bold; color: #333;">Senha:</label>
+                    <input type="password" name="password" id="id_password" required>
+                </div>
                 
                 <button type="submit" class="btn-submit">Entrar</button>
             </form>

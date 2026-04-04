@@ -1,0 +1,46 @@
+<div style="background-color: #004080; color: white; padding: 20px; text-align: center; font-family: sans-serif; border-radius: 0 0 15px 15px;">
+    <h1 style="margin: 0;">⚙️ Gestão de Cadastros - UniVida</h1>
+</div>
+
+<div style="display: flex; gap: 30px; padding: 30px; font-family: Arial, sans-serif; flex-wrap: wrap; justify-content: center;">
+    
+    <div style="flex: 1; min-width: 400px; background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden;">
+        <h3 style="background: #ADD8E6; color: #004080; margin: 0; padding: 15px; text-align: center; border-bottom: 2px solid #004080;">🩺 Médicos</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tbody>
+                {% for medico in medicos %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 15px; font-weight: bold; color: #333;">Dr(a). {{ medico.nome }}</td>
+                    <td style="padding: 15px; text-align: right;">
+                        <a href="{% url 'editar_medico' medico.id %}" style="background-color: #004080; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 0.9em; font-weight: bold; transition: 0.3s;">
+                            Editar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="flex: 1; min-width: 400px; background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden;">
+        <h3 style="background: #ADD8E6; color: #004080; margin: 0; padding: 15px; text-align: center; border-bottom: 2px solid #004080;">👤 Pacientes</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tbody>
+                {% for paciente in pacientes %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 15px; font-weight: bold; color: #333;">{{ paciente.nome }}</td>
+                    <td style="padding: 15px; text-align: right;">
+                        <a href="{% url 'editar_paciente' paciente.id %}" style="background-color: #004080; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 0.9em; font-weight: bold; transition: 0.3s;">
+                            Editar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 20px;">
+    <a href="{% url 'painel_atendente' %}" style="color: #666; text-decoration: none; font-weight: bold;">← Voltar ao Painel</a>
+</div>
