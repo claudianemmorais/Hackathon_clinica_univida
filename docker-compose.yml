@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # 1. Container do Banco de Dados
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=clinica_db
+      - POSTGRES_USER=usuario_clinica
+      - POSTGRES_PASSWORD=senha_dificil
+
+  # 2. Container da Aplicação (Django + HTMLs)
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://usuario_clinica:senha_dificil@db:5432/clinica_db
+    depends_on:
+      - db
+
+  # 3. Container de Proxy (Nginx) - Requisito de "3 containers no mínimo"
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
