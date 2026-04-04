@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -157,5 +157,193 @@
         Fale conosco
     </button>
 
+</body>
+</html> -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica UniVida - Home</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Estilos Básicos */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+        }
+
+        /* 1. Header (Tira Azul Celeste) */
+        .header {
+            background-color: #87CEEB; /* Azul Celeste */
+            padding: 10px 20px;
+            display: flex;
+            justify-content: flex-end; /* Botão na direita */
+            align-items: center;
+        }
+
+        .btn-login {
+            background-color: #004080; /* Azul Escuro */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-login:hover {
+            background-color: #0059b3;
+            color: white;
+        }
+
+        /* 2. Logo Central (Fundo Azul Escuro) */
+        .logo-section {
+            background-color: #004080; /* Azul Escuro */
+            color: white;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .logo-text {
+            font-size: 42px;
+            margin: 0;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* 3. Ajustes do Carrossel */
+        .carousel-section {
+            padding: 30px 0;
+            background-color: white;
+        }
+
+        .carousel-inner {
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .carousel-item img {
+            height: 450px;
+            object-fit: cover; /* Mantém a proporção sem achatar */
+        }
+
+        /* 4. Seção de Cards */
+        .cards-section {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .card-univida {
+            background-color: #ADD8E6; /* Azul Claro */
+            width: 280px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            color: #004080;
+            border: none;
+        }
+
+        .card-univida h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* Botão Fale Conosco */
+        .btn-whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25d366; /* Verde WhatsApp */
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: none;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #128c7e;
+            transform: scale(1.05);
+            transition: 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="/accounts/login/" class="btn-login">LOGIN</a>
+    </div>
+
+    <div class="logo-section">
+        <h1 class="logo-text">CLÍNICA UNIVIDA</h1>
+        <p>Cuidando de você em cada detalhe</p>
+    </div>
+
+    <div class="carousel-section">
+        <div class="container">
+            <div id="carrosselUniVida" class="carousel slide carousel-fade" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#carrosselUniVida" data-bs-slide-to="0" class="active"></button>
+                    <button type="button" data-bs-target="#carrosselUniVida" data-bs-slide-to="1"></button>
+                    <button type="button" data-bs-target="#carrosselUniVida" data-bs-slide-to="2"></button>
+                </div>
+
+                <div class="carousel-inner">
+                    <div class="carousel-item active" data-bs-interval="4000">
+                        <img src="{% static 'images/slide1.png' %}" class="d-block w-100" alt="Nossa Clínica">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{% static 'images/slide2.png' %}" class="d-block w-100" alt="Atendimento Profissional">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{% static 'images/slide3.png' %}" class="d-block w-100" alt="Tecnologia">
+                    </div>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#carrosselUniVida" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carrosselUniVida" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cards-section">
+        <div class="card-univida">
+            <h3>📍 Onde Estamos</h3>
+            <p>Rua da Consolação, 78 - Centro<br>São Paulo - SP</p>
+        </div>
+        <div class="card-univida">
+            <h3>📞 Contato</h3>
+            <p>Tel: (11) 9999-9999<br>contato@univida.com.br</p>
+        </div>
+        <div class="card-univida">
+            <h3>🤝 Parcerias</h3>
+            <p>Aceitamos os principais convênios médicos da região.</p>
+        </div>
+    </div>
+
+    <button class="btn-whatsapp" onclick="alert('Redirecionando para o WhatsApp...')">
+        🟢 Fale conosco
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
