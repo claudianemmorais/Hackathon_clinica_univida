@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica UniVida - Home</title>
+    <style>
+        /* Estilos Básicos */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+        }
+
+        /* 1. Header (Tira Azul Celeste) */
+        .header {
+            background-color: #87CEEB; /* Azul Celeste */
+            padding: 10px 20px;
+            display: flex;
+            justify-content: flex-start; /* Botão na esquerda */
+            align-items: center;
+        }
+
+        .btn-login {
+            background-color: #004080; /* Azul Escuro */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none; /* Remove sublinhado do link */
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        .btn-login:hover {
+            background-color: #0059b3; /* Efeito hover */
+        }
+
+        /* 2. Logo Central (Fundo Azul Escuro) */
+        .logo-section {
+            background-color: #004080; /* Azul Escuro */
+            color: white;
+            text-align: center;
+            padding: 60px 0; /* Espaçamento vertical */
+        }
+
+        .logo-text {
+            font-size: 38px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        /* 3. Carrossel de Fotos (Espaço para Fotos) */
+        .carousel-section {
+            text-align: center;
+            padding: 40px 0;
+            background-color: white;
+        }
+
+        .carousel-placeholder {
+            width: 80%;
+            height: 300px;
+            background-color: #ddd;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            border: 2px dashed #bbb;
+        }
+
+        .carousel-text {
+            color: #777;
+            font-size: 18px;
+        }
+
+        /* 4. Seção de Cards */
+        .cards-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Espaço entre os cards */
+            padding: 50px 20px;
+            flex-wrap: wrap; /* Para telas menores */
+        }
+
+        .card {
+            background-color: #ADD8E6; /* Azul Claro */
+            width: 250px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            color: #004080; /* Texto Azul Escuro */
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        /* Botão Fale Conosco (Canto Inferior Direito) */
+        .btn-whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #004080;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #0056b3;
+        }
+
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="/accounts/login/" class="btn-login">Login</a>
+    </div>
+
+    <div class="logo-section">
+        <h1 class="logo-text">Clínica UniVida</h1>
+    </div>
+
+    <div class="carousel-section">
+        <div class="carousel-placeholder">
+            <p class="carousel-text">[Espaço para Carrossel com 3 Fotos - Clique para avançar]</p>
+        </div>
+    </div>
+
+    <div class="cards-section">
+        <div class="card">
+            <h3>Como nos Encontrar</h3>
+            <p>Rua da Consolação, 78 - Centro</p>
+        </div>
+        <div class="card">
+            <h3>Entre em Contato</h3>
+            <p>Tel: (11) 9999-9999<br>infoclinicaunivida@univida.com</p>
+        </div>
+        <div class="card">
+            <h3>Seja Parceiro</h3>
+            <p>Venha fazer parte da nossa rede de médicos.</p>
+        </div>
+    </div>
+
+    <button class="btn-whatsapp" onclick="alert('Simulação: Redirecionando para o WhatsApp da Clínica UniVida...')">
+        Fale conosco
+    </button>
+
+</body>
+</html>

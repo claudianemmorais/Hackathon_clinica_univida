@@ -121,5 +121,6 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 USE_L10N = True
-LOGIN_REDIRECT_URL = '/clinica/agenda/'
-LOGOUT_REDIRECT_URL = '/accounts/login/'
+
+LOGIN_REDIRECT_URL = '/clinica/verificar-perfil/'
+LOGOUT_REDIRECT_URL = '/'

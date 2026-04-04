@@ -1,8 +1,137 @@
-<h2>Login - Clínica UniVida</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Entrar</button>
-</form>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - UniVida</title>
+    <style>
+        /* Reset básico e centralização */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+        }
 
-<p>Dica: Use o CPF e a senha que você cadastrou para o médico.</p>
+        /* Container Principal que ocupa a tela toda */
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Caixa do Formulário */
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        /* Estilização dos textos */
+        .welcome-msg {
+            color: #004080; /* Azul UniVida */
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .instruction-msg {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* Estilização dos inputs do Django */
+        form p {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box; /* Garante que o padding não aumente o tamanho */
+        }
+
+        /* Botão Entrar */
+        .btn-submit {
+            width: 100%;
+            background-color: #004080;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #002d5a;
+        }
+
+        /* Botão Fale Conosco (Canto Inferior Direito) */
+        .btn-whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #004080;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="welcome-msg">Olá, seja bem vindo!</div>
+        
+        <div class="login-card">
+            <div class="instruction-msg">
+                Insira seu login e senha se já for cadastrado.<br>
+                <strong>Se não, entre em contato conosco.</strong>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                
+                <button type="submit" class="btn-submit">Entrar</button>
+            </form>
+            
+            <br>
+            <a href="{% url 'home_page' %}" style="color: #004080; text-decoration: none; font-size: 13px;">Voltar para Início</a>
+        </div>
+    </div>
+
+    <button class="btn-whatsapp" onclick="alert('Simulação: Redirecionando para o WhatsApp da Clínica UniVida...')">
+        Fale conosco
+    </button>
+
+</body>
+</html>
+

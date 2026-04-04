@@ -1,0 +1,26 @@
+<div style="background-color: #004080; color: white; padding: 20px; text-align: center;">
+    <h1>Painel de Controle - UniVida</h1>
+</div>
+
+<div style="display: flex; justify-content: space-around; padding: 40px;">
+    <div style="background-color: #ADD8E6; padding: 20px; border-radius: 10px; width: 30%;">
+        <h3>Cadastros</h3>
+        <button onclick="location.href='/clinica/cadastrar-medico/'">Novo Médico</button><br><br>
+        <button onclick="location.href='/clinica/cadastrar-paciente/'">Novo Paciente</button>
+    </div>
+
+    <div style="background-color: #ADD8E6; padding: 20px; border-radius: 10px; width: 30%;">
+        <h3>Gestão de Consultas</h3>
+        <button onclick="location.href='/clinica/novo-agendamento/'">Marcar Consulta</button><br><br>
+        <button onclick="location.href='/clinica/gerenciar-consultas/'">Alterar/Desmarcar</button>
+    </div>
+
+    <div style="background-color: #ADD8E6; padding: 20px; border-radius: 10px; width: 30%;">
+        <h3>Visualização</h3>
+        <button onclick="location.href='/clinica/ver-disponibilidade/'">Agenda dos Médicos</button>
+    </div>
+</div>
+
+<div style="text-align: center;">
+    <a href="/"><button style="background-color: #ADD8E6; border: none; padding: 10px 20px; cursor: pointer;">Sair</button></a>
+</div>

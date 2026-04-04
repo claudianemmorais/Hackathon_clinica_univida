@@ -1,0 +1,76 @@
+<div style="background-color: #004080; color: white; padding: 20px;">
+    <h2>Marcar Nova Consulta</h2>
+</div>
+
+<form method="POST" style="padding: 30px; max-width: 500px; margin: auto;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 15px;">
+        <label>Escolha a Data e Hora:</label><br>
+        {{ form.data_hora }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Especialidade:</label><br>
+        <select id="select_especialidade" onchange="filtrarMedicosPorEsp()">
+            <option value="">Selecione...</option>
+            {% for esp in especialidades %}
+            <option value="{{ esp.id }}">{{ esp.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Médico:</label><br>
+        <select name="medico" id="select_medico" required>
+            <option value="">Selecione a especialidade primeiro</option>
+        </select>
+    </div>
+
+    <input type="hidden" name="paciente" value="{{ form.initial.paciente.id }}">
+
+    <button type="submit" style="background-color: #28a745; color: white; padding: 15px; border: none; width: 100%;">Salvar Agendamento</button>
+    <br><br>
+    <a href="{% url 'painel_paciente' %}"><button type="button" style="background-color: #004080; color: white; width: 100%;">Voltar</button></a>
+</form>
+
+{{ medicos_json|json_script:"dados-medicos-paciente" }}
+
+<script>
+function filtrarMedicosPorEsp() {
+    const espId = document.getElementById('select_especialidade').value;
+    const medicoSelect = document.getElementById('select_medico');
+    
+    // Lemos o pacote de dados que o Django deixou no HTML
+    const listaMedicos = JSON.parse(document.getElementById('dados-medicos-paciente').textContent);
+    
+    medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
+
+    // Filtramos usando JS puro, sem tags do Django no meio do caminho
+    listaMedicos.forEach(function(medico) {
+        if (String(medico.especialidade_id) === String(espId)) {
+            let opt = document.createElement('option');
+            opt.value = medico.id;
+            opt.text = "Dr. " + medico.nome;
+            medicoSelect.add(opt);
+        }
+    });
+}
+</script>
+
+<!-- <script>
+function filtrarMedicosPorEsp() {
+    const espId = document.getElementById('select_especialidade').value;
+    const medicoSelect = document.getElementById('select_medico');
+    medicoSelect.innerHTML = '<option value="">Selecione o médico...</option>';
+
+    {% for med in todos_medicos %}
+        if ("{{ med.especialidade.id }}" == espId) {
+            let opt = document.createElement('option');
+            opt.value = "{{ med.id }}";
+            opt.text = "Dr. {{ med.nome }}";
+            medicoSelect.add(opt);
+        }
+    {% endfor %}
+}
+</script> -->

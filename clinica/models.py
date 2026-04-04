@@ -7,7 +7,6 @@ class Especialidade(models.Model):
     def __str__(self):
         return self.nome
 
-#Classe para vincular o médico ao cpf para relaizar o login
 class Medico(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE)
     cpf = models.CharField(max_length=11, unique=True)
@@ -20,11 +19,29 @@ class Medico(models.Model):
     def __str__(self):
         return f"Dr(a). {self.nome} - {self.especialidade}"
 
+class Paciente(models.Model):
+    usuario = models.OneToOneField(User, on_delete=models.CASCADE)
+    nome = models.CharField(max_length=200)
+    cpf = models.CharField(max_length=11, unique=True)
+    telefone = models.CharField(max_length=15)
+    data_nascimento = models.DateField(null=True, blank=True)
+    email = models.EmailField(null=True, blank=True)
+    def __str__(self):
+        return self.nome
+    
 class Agendamento(models.Model):
-    medico = models.ForeignKey(Medico, on_delete=models.CASCADE, related_name='consultas')
-    paciente_nome = models.CharField(max_length=200) 
+    paciente = models.ForeignKey(Paciente, on_delete=models.CASCADE)
+    medico = models.ForeignKey(Medico, on_delete=models.CASCADE)
     data_hora = models.DateTimeField()
     observacoes = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.paciente_nome} com {self.medico} em {self.data_hora}"
+        return f"{self.paciente} com {self.medico} em {self.data_hora}"
+    
+class Atendente(models.Model):
+    usuario = models.OneToOneField(User, on_delete=models.CASCADE)
+    nome = models.CharField(max_length=200)
+    cpf = models.CharField(max_length=11, unique=True)
+
+    def __str__(self):
+        return self.nome
